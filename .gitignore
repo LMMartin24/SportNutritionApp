@@ -1,0 +1,38 @@
+.aider*
+
+# Next.js (client)
+client/.next/
+client/out/
+client/node_modules/
+client/.env*.local
+client/npm-debug.log*
+client/yarn-debug.log*
+client/yarn-error.log*
+client/pnpm-debug.log*
+client/.vercel
+client/coverage
+
+# Laravel (app)
+app/vendor/
+app/.env
+app/.env.backup
+app/storage/logs/*
+app/storage/framework/cache/*
+app/storage/framework/sessions/*
+app/storage/framework/views/*
+app/bootstrap/cache/*
+app/public/hot
+app/public/storage
+
+# Global
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+.env
+.claude

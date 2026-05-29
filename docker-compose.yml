@@ -1,0 +1,70 @@
+services:
+  # ─── Backend Laravel ───────────────────────────────────────────────
+  app:
+    env_file:
+      - .env
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+    container_name: 2t2b_app
+    restart: unless-stopped
+    working_dir: /var/www
+    volumes:
+      - ./app:/var/www
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - 2t2b_network
+    command: php artisan serve --host=0.0.0.0 --port=8000
+
+  # ─── Frontend Next.js ──────────────────────────────────────────────
+  client:
+    env_file:
+      - .env
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    container_name: 2t2b_client
+    restart: unless-stopped
+    volumes:
+      - ./client:/app
+      - /app/node_modules
+      - /app/.next
+    ports:
+      - "3000:3000"
+    depends_on:
+      - app
+    networks:
+      - 2t2b_network
+
+  # ─── Base de données MySQL ─────────────────────────────────────────
+  db:
+    image: mysql:8.4
+    container_name: 2t2b_db
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE}
+      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "${DB_USERNAME}", "-p${DB_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - 2t2b_network
+
+volumes:
+  mysql_data:
+
+networks:
+  2t2b_network:
+    driver: bridge
